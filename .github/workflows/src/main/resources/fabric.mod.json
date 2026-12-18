@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "offline_essential",
+  "version": "${version}",
+  "name": "Offline Essential",
+  "description": "Essential-style menu buttons and zoom for offline Minecraft.",
+  "authors": ["You"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.offline.essential.OfflineEssentialClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
