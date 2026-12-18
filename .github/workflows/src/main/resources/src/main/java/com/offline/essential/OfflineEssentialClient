@@ -1,0 +1,65 @@
+package com.offline.essential;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+public class OfflineEssentialClient implements ClientModInitializer {
+    private static KeyBinding zoomKey;
+    private static Integer savedFov = null;
+
+    @Override
+    public void onInitializeClient() {
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.offline_essential.zoom",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_C,
+            "category.offline_essential"
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.options == null) return;
+            if (zoomKey.isPressed()) {
+                if (savedFov == null) {
+                    savedFov = client.options.getFov().getValue();
+                    client.options.getFov().setValue(30);
+                }
+            } else if (savedFov != null) {
+                client.options.getFov().setValue(savedFov);
+                savedFov = null;
+            }
+        });
+
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof GameMenuScreen || screen instanceof TitleScreen) {
+                int rightX = scaledWidth - 95;
+                int startY = scaledHeight / 2 - 35;
+
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Wardrobe"), button -> {
+                    if (client.player != null) {
+                        client.player.sendMessage(Text.literal("§b[Essential] §fDrop custom skins in your custom_skins folder!"), false);
+                    }
+                }).dimensions(rightX, startY, 85, 20).build());
+
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Host / Play"), button -> {
+                    client.setScreen(new MultiplayerScreen(screen));
+                }).dimensions(rightX, startY + 24, 85, 20).build());
+
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Worlds"), button -> {
+                    client.setScreen(new SelectWorldScreen(screen));
+                }).dimensions(rightX, startY + 48, 85, 20).build());
+            }
+        });
+    }
+}
